@@ -1,0 +1,978 @@
+openapi: 3.1.0
+info:
+  title: Instagram Business Account Management API
+  version: 1.0.0
+  description: |
+    API for analyzing Instagram comments, performing sentiment analysis, and managing responses.
+    
+    ## Authentication
+    All endpoints require authentication via session cookie or Bearer token.
+    
+    ## Rate Limiting
+    - 200 requests per hour per user (aligned with Instagram API limits)
+    - Rate limit headers included in all responses
+    
+    ## Constitutional Alignment
+    This API implements all six constitutional principles:
+    - Privacy & Data Protection: OAuth authentication, encrypted tokens
+    - Accurate & Transparent Analysis: Confidence scores, manual corrections
+    - Actionable Insights: Aggregated metrics, priority detection
+    - Intelligent Response Assistance: Suggested responses with manual approval
+    - Performance & Scalability: Pagination, caching, background jobs
+    - Extensibility & Maintainability: Versioned API, clear contracts
+
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+  - url: https://api.instagram-analyze.workers.dev/v1
+    description: Production (Cloudflare Workers)
+
+tags:
+  - name: Authentication
+    description: OAuth and session management
+  - name: Instagram Accounts
+    description: Manage connected Instagram accounts
+  - name: Posts
+    description: Retrieve and analyze Instagram posts
+  - name: Comments
+    description: Retrieve and analyze comments
+  - name: Sentiment Analysis
+    description: AI-powered sentiment analysis
+  - name: Responses
+    description: Manage comment responses
+  - name: Templates
+    description: Response template management
+  - name: Jobs
+    description: Background job tracking
+
+security:
+  - sessionAuth: []
+  - bearerAuth: []
+
+paths:
+  # Authentication Endpoints
+  /auth/instagram/authorize:
+    get:
+      tags: [Authentication]
+      summary: Initiate Instagram OAuth flow
+      description: Redirects user to Instagram authorization page
+      responses:
+        '302':
+          description: Redirect to Instagram OAuth
+          headers:
+            Location:
+              schema:
+                type: string
+                example: https://api.instagram.com/oauth/authorize?client_id=...
+
+  /auth/instagram/callback:
+    get:
+      tags: [Authentication]
+      summary: Instagram OAuth callback
+      description: Handles OAuth callback and exchanges code for access token
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to dashboard
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Logout user
+      description: Clears session and revokes tokens
+      responses:
+        '200':
+          description: Successfully logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # Instagram Account Endpoints
+  /instagram/accounts:
+    get:
+      tags: [Instagram Accounts]
+      summary: List connected Instagram accounts
+      description: Returns all Instagram accounts connected by the user
+      responses:
+        '200':
+          description: List of Instagram accounts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accounts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InstagramAccount'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /instagram/accounts/{accountId}:
+    get:
+      tags: [Instagram Accounts]
+      summary: Get Instagram account details
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Instagram account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstagramAccount'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Instagram Accounts]
+      summary: Disconnect Instagram account
+      description: Removes account connection and deletes all associated data
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '204':
+          description: Account disconnected successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /instagram/accounts/{accountId}/sync:
+    post:
+      tags: [Instagram Accounts]
+      summary: Sync Instagram account data
+      description: Fetches latest posts and comments from Instagram
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullSync:
+                  type: boolean
+                  description: If true, syncs all posts; if false, syncs only recent posts
+                  default: false
+      responses:
+        '202':
+          description: Sync job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisJob'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+
+  # Post Endpoints
+  /instagram/accounts/{accountId}/posts:
+    get:
+      tags: [Posts]
+      summary: List posts for an account
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [postedAt, engagementRate, commentCount]
+            default: postedAt
+        - name: sortOrder
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Post'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /posts/{postId}:
+    get:
+      tags: [Posts]
+      summary: Get post details
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: Post details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /posts/{postId}/analyze:
+    post:
+      tags: [Posts, Sentiment Analysis]
+      summary: Analyze all comments on a post
+      description: Triggers sentiment analysis for all comments on the post
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reanalyze:
+                  type: boolean
+                  description: If true, re-analyzes already analyzed comments
+                  default: false
+      responses:
+        '202':
+          description: Analysis job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisJob'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+
+  # Comment Endpoints
+  /posts/{postId}/comments:
+    get:
+      tags: [Comments]
+      summary: List comments for a post
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+            enum: [POSITIVE, NEUTRAL, NEGATIVE]
+        - name: requiresResponse
+          in: query
+          schema:
+            type: boolean
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [commentedAt, likeCount, confidenceScore]
+            default: commentedAt
+      responses:
+        '200':
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /comments/{commentId}:
+    get:
+      tags: [Comments]
+      summary: Get comment details
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '200':
+          description: Comment details with sentiment analysis
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Comment'
+                  - type: object
+                    properties:
+                      sentimentAnalysis:
+                        $ref: '#/components/schemas/SentimentAnalysis'
+
+  /comments/{commentId}/sentiment:
+    patch:
+      tags: [Comments, Sentiment Analysis]
+      summary: Manually correct sentiment
+      description: Allows user to override AI sentiment classification
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sentiment]
+              properties:
+                sentiment:
+                  type: string
+                  enum: [POSITIVE, NEUTRAL, NEGATIVE]
+      responses:
+        '200':
+          description: Sentiment updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+
+  /comments/{commentId}/respond:
+    post:
+      tags: [Comments, Responses]
+      summary: Post response to a comment
+      description: Posts a response to Instagram comment after user approval
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  maxLength: 2200
+                  description: Response text (max 2200 characters per Instagram limit)
+      responses:
+        '201':
+          description: Response posted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  responseId:
+                    type: string
+                  postedAt:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+
+  /comments/{commentId}/suggest-response:
+    post:
+      tags: [Comments, Responses]
+      summary: Generate response suggestion
+      description: Uses AI to generate contextual response suggestion
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tone:
+                  type: string
+                  enum: [PROFESSIONAL, FRIENDLY, APOLOGETIC, GRATEFUL]
+                maxLength:
+                  type: integer
+                  minimum: 50
+                  maximum: 500
+                  default: 200
+      responses:
+        '200':
+          description: Response suggestion generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  suggestion:
+                    type: string
+                  tone:
+                    type: string
+                  alternativeSuggestions:
+                    type: array
+                    items:
+                      type: string
+
+  # Sentiment Analysis Endpoints
+  /sentiment/analyze:
+    post:
+      tags: [Sentiment Analysis]
+      summary: Analyze sentiment for text
+      description: Direct sentiment analysis endpoint for testing or custom text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  maxLength: 2200
+                context:
+                  type: string
+                  description: Optional context (e.g., post caption)
+      responses:
+        '200':
+          description: Sentiment analysis result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SentimentAnalysis'
+
+  # Response Template Endpoints
+  /templates:
+    get:
+      tags: [Templates]
+      summary: List response templates
+      responses:
+        '200':
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  templates:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ResponseTemplate'
+
+    post:
+      tags: [Templates]
+      summary: Create response template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, text, tone, category]
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                text:
+                  type: string
+                  maxLength: 500
+                tone:
+                  type: string
+                  enum: [PROFESSIONAL, FRIENDLY, APOLOGETIC, GRATEFUL]
+                category:
+                  type: string
+                  enum: [QUESTION, COMPLAINT, PRAISE, FEEDBACK, SPAM, GENERAL]
+      responses:
+        '201':
+          description: Template created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseTemplate'
+
+  /templates/{templateId}:
+    get:
+      tags: [Templates]
+      summary: Get template details
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Template details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseTemplate'
+
+    put:
+      tags: [Templates]
+      summary: Update template
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResponseTemplate'
+      responses:
+        '200':
+          description: Template updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseTemplate'
+
+    delete:
+      tags: [Templates]
+      summary: Delete template
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Template deleted
+
+  # Job Endpoints
+  /jobs:
+    get:
+      tags: [Jobs]
+      summary: List analysis jobs
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, IN_PROGRESS, COMPLETED, FAILED, CANCELLED]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnalysisJob'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /jobs/{jobId}:
+    get:
+      tags: [Jobs]
+      summary: Get job status
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisJob'
+
+    delete:
+      tags: [Jobs]
+      summary: Cancel job
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Job cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisJob'
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: session_id
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  parameters:
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CommentId:
+      name: commentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    InstagramAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        instagramUserId:
+          type: string
+        username:
+          type: string
+        accountType:
+          type: string
+          enum: [BUSINESS, CREATOR]
+        profilePictureUrl:
+          type: string
+          format: uri
+        connectedAt:
+          type: string
+          format: date-time
+        lastSyncedAt:
+          type: string
+          format: date-time
+          nullable: true
+        syncStatus:
+          type: string
+          enum: [NEVER_SYNCED, SYNCING, SYNCED, SYNC_FAILED, TOKEN_EXPIRED]
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        instagramAccountId:
+          type: string
+          format: uuid
+        instagramPostId:
+          type: string
+        mediaType:
+          type: string
+          enum: [IMAGE, VIDEO, CAROUSEL_ALBUM]
+        mediaUrl:
+          type: string
+          format: uri
+        caption:
+          type: string
+          nullable: true
+        permalink:
+          type: string
+          format: uri
+        postedAt:
+          type: string
+          format: date-time
+        likeCount:
+          type: integer
+        commentCount:
+          type: integer
+        engagementRate:
+          type: number
+          format: float
+        analyzedAt:
+          type: string
+          format: date-time
+          nullable: true
+        sentimentSummary:
+          $ref: '#/components/schemas/SentimentSummary'
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        postId:
+          type: string
+          format: uuid
+        instagramCommentId:
+          type: string
+        parentCommentId:
+          type: string
+          format: uuid
+          nullable: true
+        commenterUsername:
+          type: string
+        commenterProfileUrl:
+          type: string
+          format: uri
+        text:
+          type: string
+        commentedAt:
+          type: string
+          format: date-time
+        likeCount:
+          type: integer
+        replyCount:
+          type: integer
+        sentiment:
+          type: string
+          enum: [POSITIVE, NEUTRAL, NEGATIVE]
+          nullable: true
+        confidenceScore:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          nullable: true
+        manuallyCorrected:
+          type: boolean
+        requiresResponse:
+          type: boolean
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+        responseText:
+          type: string
+          nullable: true
+
+    SentimentAnalysis:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        commentId:
+          type: string
+          format: uuid
+        sentiment:
+          type: string
+          enum: [POSITIVE, NEUTRAL, NEGATIVE]
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        reasoning:
+          type: string
+        detectedIntent:
+          type: string
+          enum: [QUESTION, COMPLAINT, PRAISE, FEEDBACK, SPAM, GENERAL]
+        isPriority:
+          type: boolean
+        suggestedResponse:
+          type: string
+          nullable: true
+        suggestedTone:
+          type: string
+          enum: [PROFESSIONAL, FRIENDLY, APOLOGETIC, GRATEFUL]
+          nullable: true
+        analyzedAt:
+          type: string
+          format: date-time
+        modelUsed:
+          type: string
+        processingTimeMs:
+          type: integer
+
+    SentimentSummary:
+      type: object
+      properties:
+        positiveCount:
+          type: integer
+        neutralCount:
+          type: integer
+        negativeCount:
+          type: integer
+        priorityCount:
+          type: integer
+        averageConfidence:
+          type: number
+          format: float
+        totalAnalyzed:
+          type: integer
+
+    ResponseTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        text:
+          type: string
+        tone:
+          type: string
+          enum: [PROFESSIONAL, FRIENDLY, APOLOGETIC, GRATEFUL]
+        category:
+          type: string
+          enum: [QUESTION, COMPLAINT, PRAISE, FEEDBACK, SPAM, GENERAL]
+        useCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+          nullable: true
+        placeholders:
+          type: array
+          items:
+            type: string
+
+    AnalysisJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        instagramAccountId:
+          type: string
+          format: uuid
+        jobType:
+          type: string
+          enum: [FULL_SYNC, POST_ANALYSIS, COMMENT_ANALYSIS, BATCH_RESPONSE]
+        status:
+          type: string
+          enum: [PENDING, IN_PROGRESS, COMPLETED, FAILED, CANCELLED]
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        totalItems:
+          type: integer
+        processedItems:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+        hasNext:
+          type: boolean
+        hasPrev:
+          type: boolean
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RateLimitExceeded:
+      description: Rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          schema:
+            type: integer
+        X-RateLimit-Remaining:
+          schema:
+            type: integer
+        X-RateLimit-Reset:
+          schema:
+            type: integer
+            description: Unix timestamp when rate limit resets
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
