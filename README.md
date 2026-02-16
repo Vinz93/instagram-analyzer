@@ -1,156 +1,182 @@
 # Instagram Analyze Tool
 
-A web application that helps Instagram content creators and businesses understand their audience engagement through intelligent comment analysis and sentiment tracking.
+AI-powered Instagram comment analysis and engagement management for business accounts.
 
-## Overview
+## Features
 
-The Instagram Analyze Tool connects to your Instagram account, retrieves your posts and comments, and provides actionable insights through:
+- 📊 **Engagement Analytics**: Deep dive into post performance with comprehensive metrics
+- 💬 **Comment Analysis**: AI-powered sentiment analysis (positive, neutral, negative)
+- ✨ **Smart Responses**: Get AI-generated response suggestions that maintain your authentic voice
+- 🔐 **Secure Authentication**: OAuth 2.0 with Instagram's official API
+- 📱 **Modern UI**: Beautiful, responsive interface built with React and Tailwind CSS
 
-- **Sentiment Analysis**: Automatically categorizes comments as positive, neutral, or negative
-- **Engagement Metrics**: Tracks engagement patterns across posts over time
-- **Comment Prioritization**: Highlights comments that need your attention
-- **Response Assistance**: Suggests contextually appropriate responses while maintaining your authentic voice
+## Tech Stack
 
-## Key Features
+### Frontend
+- **Framework**: React 19 + TypeScript
+- **Styling**: Tailwind CSS + shadcn/ui components
+- **State Management**: Zustand + TanStack Query
+- **Build Tool**: Vite
 
-### 📊 Comprehensive Analytics
-- Sentiment breakdown for each post (positive/neutral/negative)
-- Engagement trend visualization
-- Comparative analysis across multiple posts
-- Export reports for stakeholders
+### Backend
+- **Runtime**: Node.js
+- **Framework**: Fastify
+- **AI Integration**: Vercel AI SDK v3 (OpenAI)
+- **Validation**: Zod
 
-### 💬 Intelligent Comment Management
-- Automatic sentiment classification with confidence scores
-- Filter and sort comments by sentiment, engagement, or date
-- Identify questions and feedback requiring responses
-- Multi-language support
+### Shared
+- **Package Manager**: pnpm (monorepo)
+- **Type Safety**: TypeScript with shared schemas
 
-### ✍️ Response Assistance
-- Context-aware response suggestions
-- Customizable response templates
-- Learn from your past responses
-- Manual approval before posting (no auto-replies)
+## Prerequisites
 
-### 🔒 Privacy & Security
-- Secure OAuth authentication with Instagram
-- Encrypted data storage
-- Compliance with Instagram Platform Policy
-- Full data deletion on request
+- Node.js >= 20.0.0
+- pnpm >= 9.0.0
+- Instagram Business Account
+- Facebook Developer App (with Instagram API access)
+- OpenAI API key (for AI features)
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js (v16 or higher)
-- Instagram Business or Creator account
-- Instagram Graph API access (Facebook Developer account)
-
-### Installation
+### 1. Clone and Install
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/instagram-analyze-tool.git
-
-# Navigate to project directory
+git clone <repository-url>
 cd instagram-analyze-tool
-
-# Install dependencies
-npm install
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your Instagram API credentials
-
-# Run the application
-npm start
+pnpm install
 ```
 
-### Configuration
+### 2. Environment Setup
 
-Create a `.env` file with the following variables:
+Create environment files based on the examples:
 
-```
-INSTAGRAM_APP_ID=your_app_id
-INSTAGRAM_APP_SECRET=your_app_secret
-INSTAGRAM_REDIRECT_URI=your_redirect_uri
-DATABASE_URL=your_database_url
-SENTIMENT_API_KEY=your_sentiment_api_key
+```bash
+# Backend environment
+cp apps/api/.env.example apps/api/.env
 ```
 
-## Architecture
+Required environment variables:
 
-The application follows a modular architecture:
+```env
+# Server
+PORT=3001
+NODE_ENV=development
 
-- **Frontend**: Modern web interface for data visualization and interaction
-- **Backend**: API server handling Instagram integration and data processing
-- **Analysis Engine**: Sentiment analysis and engagement metrics calculation
-- **Database**: Secure storage for user data and analysis results
+# Instagram OAuth
+INSTAGRAM_CLIENT_ID=your_client_id
+INSTAGRAM_CLIENT_SECRET=your_client_secret
+INSTAGRAM_REDIRECT_URI=http://localhost:3000/auth/callback
 
-## Project Governance
+# AI
+OPENAI_API_KEY=your_openai_api_key
+AI_MODEL=gpt-4o-mini
 
-This project follows a constitutional approach to development. All features and implementations must align with our [Project Constitution](.specify/memory/constitution.md), which defines six core principles:
+# Security
+COOKIE_SECRET=your-32-character-secret-key-here
+```
 
-1. **Privacy & Data Protection First**: Security and compliance are non-negotiable
-2. **Accurate & Transparent Sentiment Analysis**: Trustworthy, explainable results
-3. **Actionable Insights Over Raw Data**: Focus on user value and decision-making
-4. **Intelligent Response Assistance**: Augment, don't replace, human interaction
-5. **Performance & Scalability**: Handle accounts of all sizes efficiently
-6. **Extensibility & Maintainability**: Built for long-term evolution
+### 3. Instagram App Setup
 
-## Development
+1. Go to [Facebook Developers](https://developers.facebook.com/)
+2. Create a new app or use an existing one
+3. Add Instagram Basic Display and Instagram Graph API products
+4. Configure OAuth redirect URIs
+5. Copy your Client ID and Client Secret to `.env`
 
-### Project Structure
+### 4. Run Development Servers
+
+```bash
+# Run both frontend and backend
+pnpm dev
+
+# Or run individually
+pnpm dev:web   # Frontend on http://localhost:3000
+pnpm dev:api   # Backend on http://localhost:3001
+```
+
+## Project Structure
 
 ```
 instagram-analyze-tool/
-├── .specify/                  # Project governance and templates
-│   ├── memory/
-│   │   └── constitution.md   # Project constitution
-│   └── templates/            # Specification templates
-├── src/                      # Source code
-├── tests/                    # Test suites
-├── docs/                     # Documentation
-└── README.md                 # This file
+├── apps/
+│   ├── web/                 # React frontend
+│   │   ├── src/
+│   │   │   ├── components/  # UI components
+│   │   │   ├── hooks/       # React Query hooks
+│   │   │   ├── pages/       # Page components
+│   │   │   ├── services/    # API client
+│   │   │   ├── stores/      # Zustand stores
+│   │   │   └── lib/         # Utilities
+│   │   └── ...
+│   └── api/                 # Fastify backend
+│       └── src/
+│           ├── routes/      # API routes
+│           ├── services/    # Business logic
+│           ├── config/      # Configuration
+│           └── ...
+├── packages/
+│   └── shared/              # Shared types & schemas
+│       └── src/
+│           ├── schemas/     # Zod schemas
+│           ├── types/       # TypeScript types
+│           └── errors/      # Error classes
+├── specs/                   # Feature specifications
+└── .specify/                # Project governance
 ```
 
-### Contributing
+## Scripts
 
-1. Review the [Project Constitution](.specify/memory/constitution.md)
-2. Check existing issues and feature requests
-3. Create a feature specification using `.specify/templates/spec-template.md`
-4. Implement following the constitution principles
-5. Ensure all tests pass and security requirements are met
-6. Submit a pull request with constitution compliance checklist
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start all development servers |
+| `pnpm build` | Build all packages |
+| `pnpm lint` | Run ESLint |
+| `pnpm format` | Format with Prettier |
+| `pnpm test` | Run tests |
+| `pnpm typecheck` | TypeScript type checking |
 
-## Roadmap
+## API Documentation
 
-### Version 1.0 (MVP)
-- [ ] Instagram OAuth authentication
-- [ ] Post and comment retrieval
-- [ ] Basic sentiment analysis (positive/neutral/negative)
-- [ ] Dashboard with engagement overview
-- [ ] Response suggestion system
+When running the development server, API documentation is available at:
+- Swagger UI: http://localhost:3001/documentation
 
-### Version 1.1
-- [ ] Advanced sentiment analysis (emotion detection)
-- [ ] Automated reporting
-- [ ] Multi-account support
-- [ ] Comment filtering and search
+## Documentation
 
-### Version 2.0
-- [ ] AI-powered response generation
-- [ ] Competitor analysis
-- [ ] Trend prediction
-- [ ] Mobile application
+- [Instagram API Setup Guide](docs/instagram-api-setup.md) - Step-by-step instructions to configure the Meta App.
+
+## Key Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/auth/instagram/url` | GET | Get OAuth URL |
+| `/api/auth/instagram/callback` | POST | Exchange code for token |
+| `/api/accounts` | GET | List connected accounts |
+| `/api/posts` | GET | Get posts for an account |
+| `/api/comments` | GET | Get comments for a post |
+| `/api/analysis/posts/:id` | POST | Analyze post comments |
+| `/api/analysis/comments/:id/suggest-response` | POST | Get AI response suggestions |
+
+## Constitutional Principles
+
+This project follows a constitutional governance model. Key principles:
+
+1. **Privacy & Data Protection First**
+2. **Accurate & Transparent Sentiment Analysis**
+3. **Actionable Insights Over Raw Data**
+4. **Intelligent Response Assistance** (never auto-posts)
+5. **Performance & Scalability**
+6. **Extensibility & Maintainability**
+
+See [.specify/memory/constitution.md](.specify/memory/constitution.md) for details.
+
+## Contributing
+
+1. Create a feature branch
+2. Follow the specification process in `specs/`
+3. Write tests for new functionality
+4. Ensure all checks pass
+5. Submit a pull request
 
 ## License
 
 ISC
-
-## Support
-
-For questions, issues, or feature requests, please open an issue on GitHub.
-
-## Acknowledgments
-
-Built with respect for Instagram's Platform Policy and user privacy principles.
