@@ -1,115 +1,150 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: [FEATURE_NAME]
 
-**Feature Branch**: `[###-feature-name]`  
-**Created**: [DATE]  
-**Status**: Draft  
-**Input**: User description: "$ARGUMENTS"
+## Metadata
 
-## User Scenarios & Testing *(mandatory)*
+- **Version**: [SPEC_VERSION]
+- **Created**: [CREATION_DATE]
+- **Last Updated**: [LAST_UPDATED_DATE]
+- **Status**: [Draft/Review/Approved/Implemented]
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
-  
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+## Constitution Alignment
 
-### User Story 1 - [Brief Title] (Priority: P1)
+This specification aligns with the following constitutional principles:
+- [PRINCIPLE_1_NAME]: [HOW_ALIGNED]
+- [PRINCIPLE_2_NAME]: [HOW_ALIGNED]
 
-[Describe this user journey in plain language]
+## Overview
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Feature Name**: [FEATURE_NAME]
 
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Description**: [FEATURE_DESCRIPTION]
 
-**Acceptance Scenarios**:
+**User Story**: As a [USER_TYPE], I want to [ACTION] so that [BENEFIT].
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
-
-### Edge Cases
-
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
-
-## Requirements *(mandatory)*
-
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
+## Requirements
 
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]  
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+#### Must Have (P0)
+- [REQUIREMENT_1]
+- [REQUIREMENT_2]
 
-*Example of marking unclear requirements:*
+#### Should Have (P1)
+- [REQUIREMENT_1]
+- [REQUIREMENT_2]
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+#### Nice to Have (P2)
+- [REQUIREMENT_1]
+- [REQUIREMENT_2]
 
-### Key Entities *(include if feature involves data)*
+### Non-Functional Requirements
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+#### Security
+- [SECURITY_REQUIREMENT_1]
 
-## Success Criteria *(mandatory)*
+#### Performance
+- [PERFORMANCE_REQUIREMENT_1]
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
+#### Scalability
+- [SCALABILITY_REQUIREMENT_1]
 
-### Measurable Outcomes
+#### Usability
+- [USABILITY_REQUIREMENT_1]
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+## User Interface
+
+### Wireframes
+
+[WIREFRAME_DESCRIPTION_OR_LINKS]
+
+### User Flow
+
+[USER_FLOW_DESCRIPTION]
+
+### Accessibility
+
+[ACCESSIBILITY_REQUIREMENTS]
+
+## API Specifications
+
+### Endpoints
+
+#### [ENDPOINT_NAME]
+
+**Method**: [HTTP_METHOD]
+**Path**: [ENDPOINT_PATH]
+**Description**: [ENDPOINT_DESCRIPTION]
+
+**Request**:
+```json
+[REQUEST_SCHEMA]
+```
+
+**Response**:
+```json
+[RESPONSE_SCHEMA]
+```
+
+**Error Codes**:
+- [ERROR_CODE]: [ERROR_DESCRIPTION]
+
+## Data Models
+
+### [MODEL_NAME]
+
+```
+[MODEL_SCHEMA]
+```
+
+**Relationships**: [RELATIONSHIPS_DESCRIPTION]
+
+## Business Logic
+
+[BUSINESS_LOGIC_DESCRIPTION]
+
+## Edge Cases
+
+- [EDGE_CASE_1]: [HANDLING_APPROACH]
+- [EDGE_CASE_2]: [HANDLING_APPROACH]
+
+## Testing Requirements
+
+### Unit Tests
+- [TEST_SCENARIO_1]
+
+### Integration Tests
+- [TEST_SCENARIO_1]
+
+### End-to-End Tests
+- [TEST_SCENARIO_1]
+
+## Dependencies
+
+**External Services**:
+- [SERVICE_1]: [PURPOSE]
+
+**Internal Modules**:
+- [MODULE_1]: [PURPOSE]
+
+## Migration & Rollout
+
+[MIGRATION_STRATEGY]
+
+## Documentation Requirements
+
+- [ ] API documentation updated
+- [ ] User guide created/updated
+- [ ] Code comments added
+- [ ] README updated
+
+## Open Questions
+
+- [QUESTION_1]
+- [QUESTION_2]
+
+## Approval
+
+- [ ] Product Owner
+- [ ] Technical Lead
+- [ ] Security Review
+- [ ] Constitution Compliance Check

@@ -1,0 +1,71 @@
+---
+alwaysApply: true
+---
+
+# Instagram Analyze Tool - Constitutional Development Rules
+
+This project follows a constitutional governance model. All code changes, feature additions, and architectural decisions MUST align with the Project Constitution at [.specify/memory/constitution.md](mdc:.specify/memory/constitution.md).
+
+## Core Principles (Always Enforce)
+
+### 1. Privacy & Data Protection First
+- NEVER store Instagram credentials in plain text
+- ALWAYS use OAuth for authentication
+- ALWAYS encrypt sensitive data at rest and in transit
+- ALWAYS implement proper data retention and deletion policies
+- ALWAYS comply with Instagram Platform Policy
+
+### 2. Accurate & Transparent Sentiment Analysis
+- ALWAYS provide confidence scores with sentiment labels
+- ALWAYS allow users to review and correct classifications
+- ALWAYS document limitations of automated analysis
+- PREFER proven NLP models or established APIs over custom solutions
+
+### 3. Actionable Insights Over Raw Data
+- ALWAYS visualize data in user-friendly formats
+- ALWAYS highlight actionable items (comments needing attention)
+- ALWAYS provide context with metrics
+- AVOID overwhelming users with raw statistics
+
+### 4. Intelligent Response Assistance
+- NEVER auto-post responses without explicit user approval
+- ALWAYS allow full customization of suggested responses
+- ALWAYS maintain the user's authentic voice
+- PREFER augmenting human judgment over replacing it
+
+### 5. Performance & Scalability
+- ALWAYS implement pagination for large datasets
+- ALWAYS use background jobs for time-intensive operations
+- ALWAYS cache frequently accessed data
+- ALWAYS respect Instagram API rate limits (200 calls/hour)
+
+### 6. Extensibility & Maintainability
+- ALWAYS use modular architecture
+- ALWAYS write comprehensive documentation
+- ALWAYS include tests for critical paths
+- ALWAYS write meaningful commit messages
+- ALWAYS separate frontend and backend concerns
+
+## File References
+
+- Main entry point: [package.json](mdc:package.json)
+- Project constitution: [.specify/memory/constitution.md](mdc:.specify/memory/constitution.md)
+- Project documentation: [README.md](mdc:README.md)
+
+## Development Workflow
+
+1. Before implementing any feature, review the constitution
+2. Use specification templates from `.specify/templates/`
+3. Ensure all security requirements are met
+4. Write tests before marking features complete
+5. Update documentation as code changes
+
+## Code Review Checklist
+
+- [ ] Aligns with constitutional principles
+- [ ] Security requirements met (encryption, OAuth, no plain-text secrets)
+- [ ] Performance considerations addressed (pagination, caching, rate limits)
+- [ ] Tests included for new functionality
+- [ ] Documentation updated
+- [ ] Error handling implemented
+- [ ] User experience is intuitive and actionable
